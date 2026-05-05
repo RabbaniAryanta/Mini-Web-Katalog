@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pesanan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-blue-800 p-4 text-white shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><a href="/">E-Katalog</a></h1>
+            <a href="/" class="hover:underline text-gray-200">Kembali ke Katalog</a>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 max-w-2xl">
+        <div class="bg-gray-800 rounded-xl shadow-lg p-8 text-center border-t-8 <%= order.status === 'Paid' ? 'border-green-500' : (order.status === 'Cancelled' ? 'border-red-500' : 'border-yellow-500') %> border-x border-b border-gray-700">
+            <h2 class="text-3xl font-bold text-white mb-2">Detail Pesanan #<%= order.id %></h2>
+            <p class="text-gray-400 mb-6">Dibuat pada: <%= new Date(order.created_at).toLocaleString('id-ID') %></p>
+
+            <div class="mb-8">
+                <span class="inline-block px-4 py-2 rounded-full font-bold text-sm uppercase tracking-wide 
+                    <%= order.status === 'Paid' ? 'bg-green-900 text-green-300' : (order.status === 'Cancelled' ? 'bg-red-900 text-red-300' : 'bg-yellow-900 text-yellow-300') %>">
+                    Status: <%= order.status %>
+                </span>
+            </div>
+
+            <div class="bg-gray-900 rounded-lg p-4 mb-8 text-left border border-gray-700">
+                <h3 class="font-bold text-lg mb-4 border-b border-gray-700 pb-2 text-white">Item Pesanan:</h3>
+                <ul class="space-y-3">
+                    <% items.forEach(item => { %>
+                        <li class="flex justify-between items-center text-gray-300">
+                            <span><%= item.name %> <span class="text-gray-500">x <%= item.quantity %></span></span>
+                            <span class="font-semibold text-white">Rp <%= (item.price * item.quantity).toLocaleString('id-ID') %></span>
+                        </li>
+                    <% }) %>
+                </ul>
+                <div class="border-t border-gray-700 mt-4 pt-4 flex justify-between items-center font-bold text-xl">
+                    <span class="text-white">Total:</span>
+                    <span class="text-blue-400">Rp <%= order.total_price.toLocaleString('id-ID') %></span>
+                </div>
+            </div>
+
+            <% if (order.status === 'Pending') { %>
+                <div class="flex gap-4 justify-center">
+                    <form action="/order/<%= order.id %>/status" method="POST">
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                            Batalkan Pesanan
+                        </button>
+                    </form>
+                    <form action="/order/<%= order.id %>/status" method="POST">
+                        <input type="hidden" name="action" value="pay">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors shadow-lg">
+                            Bayar Sekarang
+                        </button>
+                    </form>
+                </div>
+            <% } else { %>
+                <a href="/" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold inline-block hover:bg-blue-700 transition">Belanja Lagi</a>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
